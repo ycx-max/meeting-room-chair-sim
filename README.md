@@ -2,6 +2,12 @@
 
 可在本机运行的双椅整理仿真网页。拖动机器人和椅子，调整初始偏航、间距、脚轮、阻力倍率、起止时间和网面刚度，再输入「帮我整理会议室」运行。MuJoCo 实时计算接触、万向轮滚动与转向、椅座回转及七条弹性靠背条带的形变。完成后可以逐帧播放、查看指标并下载回放。
 
+## 效果展示
+
+![MuJoCo 仿真中，机器人从侧面推入第一把椅子，沿桌换位后推入第二把椅子](demo/two-chair-preview.gif)
+
+默认「对齐双椅」场景中，机器人依次从侧面推入两把椅子，两把椅子的最终入桌深度均为 32.88 cm。上图为加速回放。[下载原速 MuJoCo 视频（31 秒）](https://raw.githubusercontent.com/ycx-max/meeting-room-chair-sim/main/demo/two-chair-demo.mp4)
+
 ## 在你的电脑上运行
 
 从 [GitHub 下载 ZIP](https://github.com/ycx-max/meeting-room-chair-sim/archive/refs/heads/main.zip) 并解压，在解压目录执行以下命令。Python 3.11 或 3.12，已在 Linux x86-64 / Python 3.12 上验证。
