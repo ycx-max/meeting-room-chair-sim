@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双椅整理 · 本地 MuJoCo</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/topview.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<main>
+<header class="top">
+<div><div class="kicker">MUJOCO · CPU 本地运行</div><h1>狭窄会议室 · 双椅整理</h1></div>
+<div class="badge">简化物理场景 · 规则控制</div>
+</header>
+<div class="workspace">
+<div class="left">
+<section class="card scene">
+  <div class="top"><div><div class="kicker">1.05 m 桌墙间距</div><h2>场景俯视</h2></div><output id="stage" class="badge" aria-live="polite">场景预览</output></div>
+  <canvas id="map0" aria-label="机器人和两把椅子的俯视图"></canvas>
+  <div class="line"><span>X 朝桌，Y 沿桌 · 虚框为目标位置</span><span id="viewhint">W0–W4 对应脚轮编号</span><span id="caster0"></span></div>
+  <div id="playback" hidden>
+    <div class="top timeline">
+    <div class="group"><button type="button" id="play">播放</button><button type="button" id="step-back" aria-label="上一帧">−1 帧</button><button type="button" id="step-next" aria-label="下一帧">+1 帧</button></div>
+    <output id="clock">0.00 s</output>
+    </div>
+    <input id="time" type="range" aria-label="仿真时间" value="0" min="0" max="1549">
+    <div id="marks" aria-hidden="true"></div>
+    <div id="chapters" class="group">
+      <button type="button" data-frame="0">起点</button><button type="button" data-frame="611">沿桌换位</button><button type="button" data-frame="938">第二把开始</button><button type="button" id="jam1">首椅增阻</button><button type="button" id="jam2">次椅增阻</button><button type="button" id="end">终态</button>
+    </div>
+  </div>
+</section>
+<section class="card readings">
+  <div class="top"><h2>椅子状态</h2><output id="force0"></output></div>
+  <table><thead><tr><th>椅子</th><th>入桌 cm</th><th>横偏 cm</th><th>偏航 °</th><th>网面挠度 mm</th></tr></thead>
+  <tbody><tr><th>第一把</th><td id="v00depth"></td><td id="v00lateral"></td><td id="v00yaw"></td><td id="v00flex"></td></tr>
+  <tr><th>第二把</th><td id="v01depth"></td><td id="v01lateral"></td><td id="v01yaw"></td><td id="v01flex"></td></tr></tbody></table>
+</section>
+<section class="card" id="film" aria-label="MuJoCo 回放" hidden>
+  <div class="top">
+    <h2>MuJoCo 回放</h2>
+    <div class="group"><a id="film-file" hidden>下载 MP4</a></div>
+  </div>
+  <p id="film-status" class="note" role="status"></p>
+  <video id="film-player" aria-label="本回合的 MuJoCo 场景" controls playsinline preload="metadata" hidden></video>
+  <p id="film-share" class="note" hidden>MP4 可发给别人直接播放。</p>
+</section>
+<section class="card result" id="result" hidden aria-live="polite">
+  <div class="top"><h2 id="verdict">本回合评分</h2><span class="kicker">终态入桌、偏航与横偏</span></div>
+  <p id="metrics"></p>
+  <ul id="chairs-result"></ul>
+  <div class="top plothead"><h3>推行时序</h3><div class="group"><select id="curve-chair" aria-label="选曲线对应的椅子"><option value="0">第一把</option><option value="1" selected>第二把</option></select><select id="curve-signal" aria-label="选曲线指标"><option value="lateral">横偏 cm</option><option value="yaw">偏航 °</option><option value="depth">入桌 cm</option><option value="flex">网面挠度 mm</option><option value="force">推头峰值力 N</option></select></div></div>
+  <div class="plot-area">
+    <canvas id="plot" aria-label="所选指标的时间曲线"></canvas>
+    <div id="cursor" aria-hidden="true"><span id="cursor-dot"></span></div>
+  </div>
+  <div class="group"><a id="data-file">回合数据</a><a id="run-log">执行日志</a></div>
+</section>
+</div>
+<form id="form" class="card setup">
+  <div class="top"><h2>初始条件</h2><button type="button" id="reset">重置场景</button></div>
+  <div class="submit">
+    <label for="command">任务指令</label>
+    <div class="group"><input id="command" type="text" value="帮我整理会议室" maxlength="80" required><button id="send" type="submit">开始仿真</button></div>
+    <p class="note">调整下方条件后，输入“帮我整理会议室”开始执行。固定口令触发本地规则控制。</p>
+    <progress id="progress" hidden max="1549" value="0"></progress>
+    <p id="message" role="status" aria-live="polite"></p>
+    <a id="error-log" hidden>查看执行日志</a>
+  </div>
+  <fieldset id="settings">
+    <div class="fieldgrid">
+      <label>场景预设<select id="preset"></select></label>
+      <label>控制延迟<select id="trace"></select></label>
+      <label>机器人 X（cm）<input id="robot-x" type="number" min="61" max="69" step="any" required></label>
+      <label>机器人 Y（cm）<input id="robot-y" type="number" min="-150" max="-88" step="any" required></label>
+    </div>
+    <div class="fieldgrid spacing">
+      <label>两椅沿桌间距（cm）<input type="number" id="spacing" min="97" max="144" step="any" required></label>
+      <span id="firstgap"></span>
+    </div>
+    <div id="chair-controls"></div>
+  </fieldset>
+</form>
+</div>
+<footer>控制频率 50 Hz · 物理步长 1 ms · 读取仿真状态 · 本机服务</footer>
+</main>
+</body>
+</html>
