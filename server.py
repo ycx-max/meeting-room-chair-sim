@@ -21,7 +21,12 @@ import simulation
 
 HERE = Path(__file__).resolve().parent
 STATIC = {'/':'index.html','/app.js':'app.js','/style.css':'style.css',
-          '/presets.json':'presets.json','/topview.js':'topview.js'}
+          '/presets.json':'presets.json','/topview.js':'topview.js',
+          '/replay/':'replay/index.html','/replay/topview.js':'replay/topview.js',
+          '/replay/viewer.js':'replay/viewer.js','/replay/replay.css':'replay/replay.css',
+          '/replay/trajectory.json':'replay/trajectory.json',
+          '/demo/original-t2.mp4':'demo/original-t2.mp4',
+          '/demo/original-t2.jpg':'demo/original-t2.jpg'}
 MEDIA = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8',
          '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8',
          '.log':'text/plain; charset=utf-8', '.mp4':'video/mp4', '.jpg':'image/jpeg'}
@@ -143,8 +148,16 @@ class Handler(BaseHTTPRequestHandler):
         if not self.trusted():
             return self.reply({'message':'请使用 127.0.0.1 打开本机页面。'},403)
         path=urlsplit(self.path).path
+        if path=='/replay':
+            self.send_response(308)
+            self.send_header('Location','/replay/')
+            self.send_header('Content-Length','0')
+            self.end_headers()
+            return
         if path in STATIC:
             file=HERE/STATIC[path]
+            if file.suffix in ('.mp4','.jpg'):
+                return self.file(file)
             return self.send_data(file.read_bytes(),MEDIA[file.suffix])
         match=re.fullmatch(r'/api/runs/([a-f0-9]{16})(?:/([a-z0-9.]+))?',path)
         if match:

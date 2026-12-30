@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T2 双椅整理 · 原实验回放</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="replay.css">
+<script defer src="topview.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<main>
+<header class="top">
+<div><div class="kicker">T2 / SENSOR12K / YAM LINEAR 4310</div><h1>狭窄会议室 · 双椅整理</h1></div>
+<div class="badge">GR00T 60k + 视觉闭环 + 左腕避墙</div>
+</header>
+<p id="replay-status" class="note" role="status">正在读取原实验轨迹…</p>
+<div class="workspace replay">
+<div class="left">
+<section class="card scene">
+  <div class="top"><div><div class="kicker">1.05 m 桌墙间距</div><h2>场景俯视</h2></div><output id="stage" class="badge" aria-live="polite">原实验回放</output></div>
+  <canvas id="map0" aria-label="机器人和两把椅子的俯视图"></canvas>
+  <div class="line"><span>X 朝桌，Y 沿桌 · 虚框为目标位置</span><span id="viewhint">W0–W4 对应脚轮编号</span><span id="caster0"></span></div>
+  <div id="playback" hidden>
+    <div class="top timeline">
+    <div class="group"><button type="button" id="play">播放</button><button type="button" id="step-back" aria-label="上一帧">−1 帧</button><button type="button" id="step-next" aria-label="下一帧">+1 帧</button></div>
+    <output id="clock">0.00 s</output>
+    </div>
+    <input id="time" type="range" aria-label="仿真时间" value="0" min="0" max="1549">
+    <div id="marks" aria-hidden="true"></div>
+    <div id="chapters" class="group">
+      <button type="button" data-frame="0">起点</button><button type="button" data-frame="611">沿桌换位</button><button type="button" data-frame="938">第二把开始</button><button type="button" id="jam1">首椅增阻</button><button type="button" id="jam2">次椅增阻</button><button type="button" id="end">终态</button>
+    </div>
+  </div>
+</section>
+<section class="card readings">
+  <div class="top"><h2>椅子状态</h2><output id="force0"></output></div>
+  <table><thead><tr><th>椅子</th><th>入桌 cm</th><th>横偏 cm</th><th>偏航 °</th><th>网面挠度 mm</th></tr></thead>
+  <tbody><tr><th>第一把</th><td id="v00depth"></td><td id="v00lateral"></td><td id="v00yaw"></td><td id="v00flex"></td></tr>
+  <tr><th>第二把</th><td id="v01depth"></td><td id="v01lateral"></td><td id="v01yaw"></td><td id="v01flex"></td></tr></tbody></table>
+</section>
+<section class="card" id="film" aria-label="MuJoCo 回放">
+  <div class="top">
+    <h2>MuJoCo 回放</h2>
+    <div class="group"><a href="../demo/original-t2.mp4" download>下载 MP4</a></div>
+  </div>
+  <p id="film-status" class="note" role="status"></p>
+  <video id="film-player" aria-label="本回合的 MuJoCo 场景和手部近景" src="../demo/original-t2.mp4" poster="../demo/original-t2.jpg" controls playsinline preload="metadata"></video>
+  </section>
+<section class="card result" id="result" hidden aria-live="polite">
+  <div class="top"><h2 id="verdict">本回合评分</h2><span class="kicker">按原实验口径豁免相机支架</span></div>
+  <p id="metrics"></p>
+  <ul id="chairs-result"></ul>
+  <div class="top plothead"><h3>推行时序</h3><div class="group"><select id="curve-chair" aria-label="选曲线对应的椅子"><option value="0">第一把</option><option value="1" selected>第二把</option></select><select id="curve-signal" aria-label="选曲线指标"><option value="lateral">横偏 cm</option><option value="yaw">偏航 °</option><option value="depth">入桌 cm</option><option value="flex">网面挠度 mm</option><option value="force">左手峰值力 N</option></select></div></div>
+  <div class="plot-area">
+    <canvas id="plot" aria-label="所选指标的时间曲线"></canvas>
+    <div id="cursor" aria-hidden="true"><span id="cursor-dot"></span></div>
+  </div>
+  <div class="group"><a href="trajectory.json" download>下载原实验轨迹</a></div>
+</section>
+</div>
+</div>
+<footer>控制频率 50 Hz · 物理步长 1 ms · 四路 RGB 延迟 60 ms · 已保存的回合回放 · <a href="../">打开 CPU 简化模拟器</a></footer>
+</main>
+</body>
+</html>

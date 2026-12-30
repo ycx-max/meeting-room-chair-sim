@@ -1,14 +1,18 @@
 # Meeting Room Chair Sim
 
-可在本机运行的双椅整理仿真网页。拖动机器人和椅子，调整初始偏航、间距、脚轮、阻力倍率、起止时间和网面刚度，再输入「帮我整理会议室」运行。MuJoCo 实时计算接触、万向轮滚动与转向、椅座回转及七条弹性靠背条带的形变。完成后可以逐帧播放、查看指标并下载回放。
+狭窄会议室双椅整理。仓库提供原版 T2 实验的轨迹回放，以及可在普通电脑上改变初始条件的 CPU 简化模拟器。
 
-## 效果展示
+## 原版 T2 实验效果
 
-![MuJoCo 仿真中，机器人从侧面推入第一把椅子，沿桌换位后推入第二把椅子](demo/two-chair-preview.gif)
+![原版 MuJoCo 场景中，T2 用左手从侧面推入第一把椅子，沿桌换位后推入第二把](demo/original-t2.gif)
 
-默认「对齐双椅」场景中，机器人依次从侧面推入两把椅子，两把椅子的最终入桌深度均为 32.88 cm。上图为加速回放。[下载原速 MuJoCo 视频（31 秒）](https://raw.githubusercontent.com/ycx-max/meeting-room-chair-sim/main/demo/two-chair-demo.mp4)
+画面来自原 `8765` 交互网页的回合 `0b4644f16eae5cb8`。原场景采用 1.05 m 桌墙净距、Sensor12k、双 YAM、四路 RGB，以及 GR00T 60k 与分阶段闭环控制。该回合执行了 77 次模型推理，两把椅子的最终入桌深度为 27.21 cm 和 28.31 cm。上图为加速回放。[原速 MuJoCo 视频（32.6 秒）](demo/original-t2.mp4)
 
-## 在你的电脑上运行
+下载并启动下方本地程序后，打开 [原版网页回放](http://127.0.0.1:8765/replay/)，可查看同一回合的 50 Hz 俯视轨迹、增阻时段、终态评分和视频。要在这套原场景上修改初始条件并重新运行，需要原实验的 MuJoCo 资产、Sensor12k 运行时、GR00T 60k 检查点和 GPU 推理环境。
+
+## 在你的电脑上运行 CPU 简化模拟器
+
+可拖动机器人和椅子，调整初始偏航、间距、脚轮阻力及网面刚度，再输入「帮我整理会议室」运行。这个模式使用参数化几何、运动学底座和读取仿真状态的推头控制器，场景外形、动作轨迹和计分与原 T2 实验有差异。[查看 CPU 模式动图](demo/two-chair-preview.gif)
 
 从 [GitHub 下载 ZIP](https://github.com/ycx-max/meeting-room-chair-sim/archive/refs/heads/main.zip) 并解压，在解压目录执行以下命令。Python 3.11 或 3.12，已在 Linux x86-64 / Python 3.12 上验证。
 
